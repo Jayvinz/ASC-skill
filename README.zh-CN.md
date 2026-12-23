@@ -1,3 +1,5 @@
+<img src="assets/droidasc-icon-512.png" width="96" alt="droidasc icon">
+
 # droidasc — 极速 Android APK / DEX 分析技能
 
 [English](README.md) | **简体中文**
@@ -50,22 +52,22 @@
 
 把下面这段直接发给你的 Agent：
 
-> 请帮我安装 droidasc 技能：克隆仓库 https://github.com/Jayvinz/droidasc ，然后把
+> 请帮我安装 droidasc 技能：克隆仓库 https://github.com/Jayvinz/droidasc-skill ，然后把
 > `skills/droidasc/` 目录复制到你这个 Agent 加载用户级 `SKILL.md` 技能的位置（父目录
 > 不存在就创建）。装完后确认 SKILL.md 存在于该路径，并把路径告诉我。
 
 ### 手动安装
 
 ```bash
-git clone https://github.com/Jayvinz/droidasc.git
-cp -r droidasc/skills/droidasc <你的技能目录>/
+git clone https://github.com/Jayvinz/droidasc-skill.git
+cp -r droidasc-skill/skills/droidasc <你的技能目录>/
 ```
 
 Windows（PowerShell）：
 
 ```powershell
-git clone https://github.com/Jayvinz/droidasc.git
-Copy-Item -Recurse droidasc\skills\droidasc <你的技能目录>\
+git clone https://github.com/Jayvinz/droidasc-skill.git
+Copy-Item -Recurse droidasc-skill\skills\droidasc <你的技能目录>\
 ```
 
 `<你的技能目录>` 是 Agent 扫描 `SKILL.md` 格式技能的那个文件夹。不确定在哪，直接问它："你从哪里加载技能？"
@@ -223,6 +225,9 @@ droidasc/
 │       └── references/
 │           ├── commands.md           # 完整 CLI 参考、匹配语义、输出样例、退出码
 │           └── workflows.md          # 分析配方：初筛、密钥搜索、调用链、批量分析
+├── assets/
+│   ├── droidasc-icon-512.png         # 仓库 / SkillHub 图标（512px RGBA 圆角）
+│   └── droidasc-icon-128.png         # 128px 缩小版
 ├── README.md                         # 项目文档，英文（默认）
 ├── README.zh-CN.md                   # 项目文档，中文
 ├── skills.sh.json                    # skills.sh 分组配置

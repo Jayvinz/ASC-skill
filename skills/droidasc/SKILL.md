@@ -115,4 +115,4 @@ python "$SKILL/scripts/asc.py" <子命令> <输入文件> [选项...]
 
 - `references/commands.md` — 每个子命令的完整语法、匹配语义、输出样例、退出码。
 - `references/workflows.md` — 分析配方：APK 初筛、密钥/URL 搜索、导出组件审计、调用链追踪、只拿到 dex 时、批量多 APK。
-- 项目文档（仓库根目录，不在技能包内）：`README.md`（英文，默认）/ `README.zh-CN.md`（中文），见 <https://github.com/Jayvinz/droidasc>。
+- 项目文档（仓库根目录，不在技能包内）：`README.md`（英文，默认）/ `README.zh-CN.md`（中文），见 <https://github.com/Jayvinz/droidasc-skill>。

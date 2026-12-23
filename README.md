@@ -1,3 +1,5 @@
+<img src="assets/droidasc-icon-512.png" width="96" alt="droidasc icon">
+
 # droidasc — Fast Android APK / DEX Analysis Skill
 
 **English** | [简体中文](README.zh-CN.md)
@@ -65,7 +67,7 @@ decompile across 59 MB–352 MB APKs, using 28x–125x less memory.
 Paste this to your agent:
 
 > Please install the droidasc skill for me: clone the repository
-> https://github.com/Jayvinz/droidasc and copy the `skills/droidasc/` folder into
+> https://github.com/Jayvinz/droidasc-skill and copy the `skills/droidasc/` folder into
 > the directory where this agent loads user-level `SKILL.md`-format skills
 > (create parent directories if missing). When done, confirm that SKILL.md
 > exists at the installed path and report the path back to me.
@@ -73,15 +75,15 @@ Paste this to your agent:
 ### Manual install
 
 ```bash
-git clone https://github.com/Jayvinz/droidasc.git
-cp -r droidasc/skills/droidasc <your-agent-skills-dir>/
+git clone https://github.com/Jayvinz/droidasc-skill.git
+cp -r droidasc-skill/skills/droidasc <your-agent-skills-dir>/
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/Jayvinz/droidasc.git
-Copy-Item -Recurse droidasc\skills\droidasc <your-agent-skills-dir>\
+git clone https://github.com/Jayvinz/droidasc-skill.git
+Copy-Item -Recurse droidasc-skill\skills\droidasc <your-agent-skills-dir>\
 ```
 
 `<your-agent-skills-dir>` is the folder your agent scans for `SKILL.md`-format
@@ -262,6 +264,9 @@ droidasc/
 │       └── references/
 │           ├── commands.md           # Full CLI reference, matching semantics, output samples, exit codes
 │           └── workflows.md          # Analysis recipes: triage, secret hunting, call graphs, batches
+├── assets/
+│   ├── droidasc-icon-512.png         # Repository / SkillHub icon (512px RGBA, rounded)
+│   └── droidasc-icon-128.png         # 128px downscale
 ├── README.md                         # Project documentation, English (default)
 ├── README.zh-CN.md                   # Project documentation, Chinese
 ├── skills.sh.json                    # skills.sh registry grouping
