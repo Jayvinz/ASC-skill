@@ -42,14 +42,20 @@ jobs:
 
       - name: Check wrapper syntax
         run: |
-          python3 -m py_compile skills/droidasc/scripts/asc.py
-          echo "OK: asc.py compiles"
+          python3 - <<'PY'
+          path = "skills/droidasc/scripts/asc.py"
+          compile(open(path, encoding="utf8").read(), path, "exec")
+          print("OK: asc.py compiles")
+          PY
+
+      - name: Run wrapper tests
+        run: python3 -m unittest discover -s tests -v
 
       - name: Build SkillHub zip
         run: |
           cd skills
           zip -r "../droidasc-${GITHUB_REF_NAME#v}.zip" droidasc \
-            -x "*.DS_Store" -x "__pycache__/*" -x "_*"
+            -x "*.DS_Store" -x "*/__pycache__/*" -x "*.pyc" -x "_*"
 
       - name: Create GitHub Release with zip
         uses: softprops/action-gh-release@v2

@@ -5,7 +5,7 @@ display_name_en: Droid ASC APK/DEX Decompiler
 description: "面向 APK/DEX 逆向分析的极速 Android 反编译引擎（ASC / droidasc）：列类、单类反编译为 Java、反汇编 smali、解码 AndroidManifest、跨 DEX 交叉引用搜索（字符串/类型/方法/字段/子类/接口实现）。当用户要分析 APK、分析 DEX、反编译 APK/DEX、反汇编 smali、列出 APK 里的类、查看 AndroidManifest/权限/组件、搜字符串引用、查方法/字段/类交叉引用、找子类或接口实现、做 APK 静态分析、Android 逆向、脱壳后分析 dex、找硬编码密钥/URL/接口、替代 jadx 快速定位代码时使用。支持 .apk / .zip（根目录含 classes*.dex）与裸 .dex，速度快、内存占用低，适合批量分析。"
 description_zh: "ASC（droidasc）Android 反编译命令行封装：支持 APK/ZIP 与裸 DEX 的 listclass、getclass、disassemble、getmanifest、findrefs；无预处理、毫秒级查询、低内存，适合 Agent 做 APK/DEX 逆向与批量静态分析。"
 description_en: "Fast Android decompiler CLI wrapper (ASC / droidasc) for APK and raw DEX analysis: list classes, decompile one class to Java, disassemble smali, decode AndroidManifest, and search cross-references (string/type/method/field/extends/impl)."
-version: 1.0.1
+version: 1.0.2
 author: "Jayvinz"
 license: Apache-2.0
 tags:
@@ -34,8 +34,7 @@ SKILL="$HOME/.workbuddy/skills/droidasc"   # 用户级安装位置
 python "$SKILL/scripts/asc.py" <子命令> <输入文件> [选项...]
 ```
 
-- 本机安装路径：`C:/Users/garen/.workbuddy/skills/droidasc`。
-- **专用 Python 环境**：droidasc 装在 `~/.droidasc/venv`（本机 `C:/Users/garen/.droidasc/venv`），与宿主/WorkBuddy 的 Python 环境解耦。**首次调用自动创建并安装 PyPI 最新版 droidasc（含依赖），之后每次直接复用**（不联网、不重装）；环境已就绪时启动开销仅包装器本身。droidasc 仍在快速迭代，需要新版本时跑 `update`。
+- **专用 Python 环境**：droidasc 装在 `~/.droidasc/venv`，与宿主/WorkBuddy 的 Python 环境解耦。**首次调用自动创建并安装 PyPI 最新版 droidasc（含依赖），之后每次直接复用**（不联网、不重装）；环境已就绪时启动开销仅包装器本身。droidasc 仍在快速迭代，需要新版本时跑 `update`。
   - **更新依赖**：`python "$SKILL/scripts/asc.py" update` —— 在专用环境里 `pip install --upgrade droidasc` 升到最新发布版并升级依赖，打印 `before → after`（已是最新则 `already up to date`）；加 `--pre` 允许预发布版。
   - 主动创建/重建：`python "$SKILL/scripts/asc.py" setup`（加 `--force` 删除旧环境后按最新版重装）。
   - 改位置：环境变量 `DROIDASC_VENV`；固定某个版本：`DROIDASC_VERSION=0.1.2.post6`（默认不设 = 跟最新）。

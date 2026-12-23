@@ -286,7 +286,8 @@ WorkBuddy's managed Python environments.
   droidasc` on Windows, `<venv>/bin/python -m droidasc` elsewhere) — no pip, no
   network.
 - **Concurrency**: first-time creation is guarded by a `~/.droidasc/venv.lock`
-  directory lock; stale locks (> 10 min) are cleaned up automatically.
+  directory lock that records the owner's process id. A lock whose owner is
+  gone is cleared at once; any lock older than 10 min is treated as stale.
 - **Failure handling**: if pip fails, it retries once through
   `127.0.0.1:7890` when that port is listening; if still failing, the wrapper
   temporarily falls back to any existing `droidasc` on the machine and prints a
@@ -325,6 +326,8 @@ ASC-skill/
 ├── README.zh-CN.md                   # Project documentation, Chinese
 ├── skills.sh.json                    # skills.sh registry grouping
 ├── .github/workflows/package.yml     # Tag push → validate + package SkillHub zip + Release
+├── tests/
+│   └── test_asc.py                   # Wrapper unit tests (stdlib unittest, run in CI)
 ├── LICENSE                           # Apache-2.0
 └── .gitattributes / .gitignore
 ```

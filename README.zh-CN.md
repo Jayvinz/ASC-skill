@@ -240,7 +240,7 @@ classes.dex | Landroidx/core/app/ComponentActivity; extends Landroid/app/Activit
 - **默认位置**：`~/.droidasc/venv`（可用 `DROIDASC_VENV` 覆盖）。
 - **首次使用**：执行 `python -m venv` 与 `pip install droidasc`（PyPI 最新发布版），进度输出到 stderr（`[droidasc] one-time setup: ...`）。
 - **后续调用**：直接复用环境（Windows：`<venv>/Scripts/python.exe -m droidasc`；其他平台：`<venv>/bin/python -m droidasc`），不触发 pip、不联网。
-- **并发保护**：首次创建由 `~/.droidasc/venv.lock` 目录锁保证单飞；超过 10 分钟的陈旧锁自动清理。
+- **并发保护**：首次创建由 `~/.droidasc/venv.lock` 目录锁保证单飞（锁内记录持有进程的 pid）：持有进程已退出时立即清理，否则超过 10 分钟视为陈旧锁自动清理。
 - **失败处理**：pip 失败时，若 `127.0.0.1:7890` 在监听则自动带 `--proxy` 重试一次；仍失败则临时回退到本机已有的 `droidasc` 并输出警告（`source: fallback`），下次调用会再次尝试创建专用环境。
 - **固定版本（可选）**：设置 `DROIDASC_VERSION=0.1.2.post6`（或任意 pip requirement，如 `droidasc>=0.1.2`）；不设置或 `latest` 即跟踪最新版。
 - **启动器解析顺序**：专用环境 → 自动创建 → 回退（`DROIDASC_CMD`、`PATH`、WorkBuddy 环境、当前解释器）。
@@ -272,6 +272,8 @@ ASC-skill/
 ├── README.zh-CN.md                   # 项目文档，中文
 ├── skills.sh.json                    # skills.sh 分组配置
 ├── .github/workflows/package.yml     # 打 tag → 校验 + 打包 SkillHub zip + 发 Release
+├── tests/
+│   └── test_asc.py                   # 包装器单元测试（标准库 unittest，CI 中运行）
 ├── LICENSE                           # Apache-2.0
 └── .gitattributes / .gitignore
 ```

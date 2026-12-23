@@ -7,12 +7,12 @@
 
 ### 专用 Python 环境（创建一次，之后复用）
 
-- 默认位置：`~/.droidasc/venv`（Windows `C:\Users\garen\.droidasc\venv`）；环境变量 `DROIDASC_VENV` 可覆盖。
+- 默认位置：`~/.droidasc/venv`（Windows `%USERPROFILE%\.droidasc\venv`）；环境变量 `DROIDASC_VENV` 可覆盖。
 - 首次运行任一子命令时自动 `python -m venv` + `pip install droidasc`（**默认装 PyPI 最新版**；droidasc 迭代快，不写死版本）；进度打印到 stderr（`[droidasc] one-time setup: ...`）。
 - 就绪判定：venv 的 python 存在且 `site-packages/droidasc` 存在；就绪后每次直接调用 `[<venv>/Scripts/python.exe, -m, droidasc]`（POSIX 为 `<venv>/bin/python`），不再触发 pip 或网络。
-- 并发首次启动用 `~/.droidasc/venv.lock` 目录锁单飞；超过 10 分钟的陈旧锁自动清理。
+- 并发首次启动用 `~/.droidasc/venv.lock` 目录锁单飞（锁内 pid 文件记录持有进程）：持有进程已退出则立即清理，超过 10 分钟视为陈旧锁自动清理。
 - 直连 pip 失败且本机 `127.0.0.1:7890` 在监听时，自动带 `--proxy http://127.0.0.1:7890` 重试一次（仅命令行注入，不写任何配置文件）；仍失败则回退到本机已有的 droidasc，并在 stderr 打 `WARNING`（`source: fallback`）。
-- `asc.py setup [--force]`：立即创建/修复专用环境（按最新版安装）；`--force` 删除旧环境重装。
+- `asc.py setup [--force]`：立即创建/修复专用环境（按最新版安装）；`--force` 在拿到锁之后删除旧环境并重装，删除失败会直接报错。
 - `asc.py update [--pre]`：在专用环境里 `pip install --upgrade droidasc`，升级 droidasc 及其依赖到最新发布版；打印 `before / after / status`（`updated` 或 `already up to date`）。`--pre` 允许预发布版。环境尚未创建时等价于 `setup`（直接按最新版创建）。pip 失败同样走 `127.0.0.1:7890` 代理重试。
 - `asc.py doctor`：只读检查（不创建环境），打印 `wrapper / python / env dir / env state / source / launcher / version / status` 并提示 `update` 命令。
 - 固定版本（可选）：`DROIDASC_VERSION=0.1.2.post6`（或完整 requirement 如 `droidasc>=0.1.2`），不设或 `latest` = 跟最新。

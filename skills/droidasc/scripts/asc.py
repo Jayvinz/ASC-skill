@@ -35,12 +35,16 @@ import zipfile
 DEX_MAGIC = b"dex\n"
 ZIP_MAGICS = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")
 SUBCMDS = ("getclass", "disassemble", "listclass", "getmanifest", "findrefs")
+# Upstream options that take a separate value argument.
+VALUE_OPTIONS = ("-o", "--class", "--threads", "--method", "--prefix")
 
 # By default the dedicated env tracks the latest PyPI release (droidasc is
 # iterating fast). Set DROIDASC_VERSION to pin a specific version instead.
 DEFAULT_VENV = os.path.join("~", ".droidasc", "venv")
 PROXY_HOST = "127.0.0.1"
 PROXY_PORT = 7890
+LOCK_STALE_SECONDS = 600
+LOCK_WAIT_SECONDS = LOCK_STALE_SECONDS + 60
 
 
 def eprint(*args):
@@ -150,31 +154,92 @@ def _launcher_version(launcher):
     return proc.stdout.strip() if proc.returncode == 0 else ""
 
 
+def _pid_alive(pid):
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            ok = kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+            return bool(ok) and code.value == 259  # STILL_ACTIVE
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def _lock_is_stale(lock):
+    """Stale when the owner process is gone, or the lock is older than the limit."""
+    try:
+        with open(os.path.join(lock, "pid"), encoding="utf8") as fp:
+            pid = int(fp.read().strip())
+    except (OSError, ValueError):
+        pid = None
+    if pid is not None and not _pid_alive(pid):
+        return True
+    try:
+        return time.time() - os.path.getmtime(lock) > LOCK_STALE_SECONDS
+    except OSError:
+        return False
+
+
+def _remove_lock(lock):
+    try:
+        os.remove(os.path.join(lock, "pid"))
+    except OSError:
+        pass
+    try:
+        os.rmdir(lock)
+    except OSError:
+        pass
+
+
+def _release_own_lock(lock):
+    """Remove the lock only if this process still owns it."""
+    try:
+        with open(os.path.join(lock, "pid"), encoding="utf8") as fp:
+            if fp.read().strip() != str(os.getpid()):
+                return
+    except OSError:
+        pass
+    _remove_lock(lock)
+
+
 def bootstrap_env(force=False):
     """Create (or repair) the dedicated venv. Returns launcher list or None."""
     venv = env_dir()
     lock = venv + ".lock"
 
-    if force and os.path.isdir(venv):
-        shutil.rmtree(venv, ignore_errors=True)
-
     # Single-flight lock: concurrent first runs wait instead of racing on pip.
-    deadline = time.time() + 300
+    deadline = time.time() + LOCK_WAIT_SECONDS
     while True:
         try:
             os.makedirs(os.path.dirname(venv) or ".", exist_ok=True)
             os.mkdir(lock)
-            break
-        except FileExistsError:
-            ready = dedicated_launcher()
-            if ready:
-                return ready
             try:
-                if time.time() - os.path.getmtime(lock) > 600:
-                    os.rmdir(lock)
-                    continue
+                with open(os.path.join(lock, "pid"), "w", encoding="utf8") as fp:
+                    fp.write(str(os.getpid()))
             except OSError:
                 pass
+            break
+        except FileExistsError:
+            if not force:
+                ready = dedicated_launcher()
+                if ready:
+                    return ready
+            if _lock_is_stale(lock):
+                _remove_lock(lock)
+                continue
             if time.time() > deadline:
                 eprint(f"[droidasc] timed out waiting for environment lock: {lock}")
                 return None
@@ -184,6 +249,12 @@ def bootstrap_env(force=False):
             return None
 
     try:
+        if force and os.path.isdir(venv):
+            try:
+                shutil.rmtree(venv)
+            except OSError as exc:
+                eprint(f"[droidasc] cannot remove old environment {venv}: {exc}")
+                return None
         if _env_has_droidasc(venv):
             return dedicated_launcher()
 
@@ -208,12 +279,13 @@ def bootstrap_env(force=False):
         if not _env_has_droidasc(venv):
             eprint("[droidasc] install finished but droidasc was not found in the environment")
             return None
-        return dedicated_launcher()
+        launcher = dedicated_launcher()
+        if not _launcher_version(launcher):
+            eprint("[droidasc] droidasc is installed but does not start; run `setup --force`")
+            return None
+        return launcher
     finally:
-        try:
-            os.rmdir(lock)
-        except OSError:
-            pass
+        _release_own_lock(lock)
 
 
 def find_fallback_launcher():
@@ -268,8 +340,15 @@ def resolve_launcher(auto_create=True):
 
 def locate_input(argv):
     """Index of the input file inside argv (argv[0] is the subcommand)."""
+    skip_next = False
     for i in range(1, len(argv)):
         arg = argv[i]
+        if skip_next:
+            skip_next = False
+            continue
+        if arg in VALUE_OPTIONS:
+            skip_next = True
+            continue
         if arg.startswith("-"):
             continue
         if os.path.isfile(arg) and sniff(arg) is not None:
@@ -298,6 +377,9 @@ def run_launcher(launcher, argv):
         proc = subprocess.run(launcher + argv)
     except KeyboardInterrupt:
         return 130
+    except OSError as exc:
+        eprint(f"[droidasc] cannot run launcher {' '.join(launcher)}: {exc}")
+        return 127
     return proc.returncode
 
 
@@ -315,14 +397,9 @@ def cmd_doctor():
         return 1
     print("source   :", source)
     print("launcher :", " ".join(launcher))
-    ver = subprocess.run(
-        launcher + ["--version"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-    print("version  :", ver.stdout.strip() or "unknown")
-    if ver.returncode != 0:
+    ver = _launcher_version(launcher)
+    print("version  :", ver or "unknown")
+    if not ver:
         print("status   : ERROR - launcher failed")
         return 1
     print("status   : OK")
@@ -336,14 +413,12 @@ def cmd_setup(argv):
     if not launcher:
         eprint("setup failed")
         return 1
-    ver = subprocess.run(
-        launcher + ["--version"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
+    ver = _launcher_version(launcher)
+    if not ver:
+        eprint("setup failed: droidasc in the dedicated environment does not run")
+        return 1
     print("environment:", env_dir())
-    print("droidasc   :", ver.stdout.strip() or "unknown")
+    print("droidasc   :", ver)
     print("status     : OK")
     return 0
 
@@ -457,7 +532,7 @@ def main(argv):
                         "  unzip -o <archive> -d <dir>   then   ... <dir>/<name>.apk"
                     )
                     return 2
-                if subcmd in ("getclass", "disassemble", "listclass", "findrefs"):
+                if subcmd in SUBCMDS and subcmd != "getmanifest":
                     eprint(
                         "No classes*.dex at the archive root; upstream droidasc only scans "
                         "root-level classes*.dex entries."
