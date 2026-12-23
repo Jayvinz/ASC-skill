@@ -4,7 +4,7 @@
 
 [English](README.md) | **简体中文**
 
-一个 Agent 技能：把 [ASC（Droid ASC）](https://github.com/MG1937/ASC)——面向 Agent 与移动研究员的极速、低内存 Android 反编译器——封装成开箱即用的 **APK 与裸 DEX 分析**工具。
+一个 Agent 技能：把 [ASC（Droid ASC）](https://github.com/MG1937/ASC)——**专为 Agent 与移动研究员打造的极速、轻量 Android 反编译器**——封装成开箱即用的 **APK 与裸 DEX 分析**工具。
 
 本技能在上游 `droidasc` CLI 之上加了一层无第三方依赖的包装脚本（`skills/droidasc/scripts/asc.py`）：
 
@@ -17,13 +17,53 @@
 
 ## 为什么选 ASC
 
-传统 Android 反编译器（如 JADX）需要先构建庞大的全局索引，往往占用数 GB 内存才能返回一个结果。ASC 把编译产物当作只读数据库，按需提取代码：
+传统 Android 反编译器（如 JADX）需要先完整解压 APK、构建庞大的全局索引与交叉引用表，往往占用数 GB 内存才能返回一个结果。ASC 把编译产物当作**只读数据库**，按需提取代码：
 
-- 单类反编译毫秒级完成，零磁盘缓存；
-- 跨 DEX 的全局引用搜索秒级完成；
-- 内存占用仅几十 MB 级别（而非数 GB）——适合在普通机器上连续分析大量 APK。
+- **零预处理、零磁盘缓存**——无状态、零额外开销的引擎，直接查询编译产物；
+- **直接探测 Deflate 比特流**——用稠密 Huffman 查找表提取核心元数据，完全不触碰无关数据块；
+- **利用 R8 编译器行为**——R8 的确定性常量重定位与指令去重留下高度集中的物理布局，ASC 将其转化为极速的跨 DEX 代码搜索；
+- **O(1) 指令定位**——把原始字节码偏移映射回方法，无需构建笨重的映射表；
+- **内存中最小化重建 DEX**——只提取目标类及其依赖，动态重建一个最小且自洽的 DEX 用于即时反编译；
+- **查询毫秒级、内存几十 MB**——适合 Agent 在普通机器上连续分析几十甚至上百个 APK；而 JADX 光预加载就要占用数 GB。
 
-上游基准测试要点（来自 ASC 项目）：在 59 MB–352 MB 的 APK 上，全局字符串引用搜索比 JADX 快 62x–302x，单类反编译快 38x–304x，内存占用少 28x–125x。
+> 该引擎以 *"Droid ASC: R8 Compiler Optimization as a DeCompiler Primitive"* 在
+> [Black Hat Europe Arsenal](https://blackhat.com/europe/arsenal/schedule/index.html#droid-asc-r8-compiler-optimization-as-a-decompiler-primitive-54834)
+> 发表。上游另有 1:1 重写的 Rust 版本
+> [rust_ASC](https://github.com/MG1937/rust_ASC)（约快 10 倍，16 线程 4 秒反编译 383 MB APK）；
+> **本技能封装的是 Python 版 `droidasc` CLI**。
+
+### 基准测试（上游数据，10 线程）
+
+全局字符串引用搜索：
+
+| 工具 | TelegramX (59 MB) | WhatsApp (130 MB) | Grab (228 MB) | Lark (352 MB) |
+|---|---:|---:|---:|---:|
+| **ASC** | **322 ms** | **418 ms** | **806 ms** | **1.597 s** |
+| JADX | 20 s | 32 s | 2 m 14 s | 8 m 2 s |
+
+ASC 比 JADX 快 **62x–302x**。
+
+单类反编译：
+
+| 工具 | TelegramX (59 MB) | WhatsApp (130 MB) | Grab (228 MB) | Lark (352 MB) |
+|---|---:|---:|---:|---:|
+| **ASC** | **157 ms** | **141 ms** | **165 ms** | **303 ms** |
+| JADX | 6 s | 15 s | 37 s | 1 m 32 s |
+
+ASC 比 JADX 快 **38x–304x**。
+
+CLI 内存占用：
+
+| 工具 | TelegramX (59 MB) | WhatsApp (130 MB) | Grab (228 MB) | Lark (352 MB) |
+|---|---:|---:|---:|---:|
+| **ASC** | **36 MB** | **36 MB** | **58 MB** | **141 MB** |
+| JADX | 1,016 MB | 2.1 GB | 7.1 GB | 13.2 GB |
+
+ASC 内存占用比 JADX 少 **28x–125x**，且**磁盘缓存 0 MB**（JADX 最多写入 322 MB）。JADX 在最大目标上做全局搜索时内存溢出（仅搜索到约 49%），而 ASC 全部完成。
+
+352 MB 商业 APK 实测演示：全局交叉引用搜索 1.79 秒，目标类反编译 177 毫秒，占用 141 MB 内存。
+
+**本技能在上游之上额外提供：** 专用 Python 虚拟环境（创建一次、每次复用）、原生支持裸 `.dex` 输入、适配快速迭代的 `update` 命令，以及面向 Agent 的命令参考与分析配方。
 
 ## 功能特性
 
@@ -52,22 +92,22 @@
 
 把下面这段直接发给你的 Agent：
 
-> 请帮我安装 droidasc 技能：克隆仓库 https://github.com/Jayvinz/droidasc-skill ，然后把
+> 请帮我安装 droidasc 技能：克隆仓库 https://github.com/Jayvinz/ASC-skill ，然后把
 > `skills/droidasc/` 目录复制到你这个 Agent 加载用户级 `SKILL.md` 技能的位置（父目录
 > 不存在就创建）。装完后确认 SKILL.md 存在于该路径，并把路径告诉我。
 
 ### 手动安装
 
 ```bash
-git clone https://github.com/Jayvinz/droidasc-skill.git
-cp -r droidasc-skill/skills/droidasc <你的技能目录>/
+git clone https://github.com/Jayvinz/ASC-skill.git
+cp -r ASC-skill/skills/droidasc <你的技能目录>/
 ```
 
 Windows（PowerShell）：
 
 ```powershell
-git clone https://github.com/Jayvinz/droidasc-skill.git
-Copy-Item -Recurse droidasc-skill\skills\droidasc <你的技能目录>\
+git clone https://github.com/Jayvinz/ASC-skill.git
+Copy-Item -Recurse ASC-skill\skills\droidasc <你的技能目录>\
 ```
 
 `<你的技能目录>` 是 Agent 扫描 `SKILL.md` 格式技能的那个文件夹。不确定在哪，直接问它："你从哪里加载技能？"
@@ -216,7 +256,7 @@ classes.dex | Landroidx/core/app/ComponentActivity; extends Landroid/app/Activit
 ## 项目结构
 
 ```
-droidasc/
+ASC-skill/
 ├── skills/
 │   └── droidasc/
 │       ├── SKILL.md                  # Agent 技能指令（中文）

@@ -5,8 +5,8 @@
 **English** | [简体中文](README.zh-CN.md)
 
 An Agent Skill that packages [ASC (Droid ASC)](https://github.com/MG1937/ASC) — a
-super-fast, low-memory Android decompiler designed for agents and mobile
-researchers — into a ready-to-use tool for **APK and raw DEX analysis**.
+**super FAST and lightweight Android decompiler designed for Agents / Mobile
+Researchers** — into a ready-to-use tool for **APK and raw DEX analysis**.
 
 The skill adds a thin, dependency-free wrapper (`skills/droidasc/scripts/asc.py`)
 on top of the upstream `droidasc` CLI:
@@ -22,18 +22,72 @@ on top of the upstream `droidasc` CLI:
 
 ## Why ASC
 
-Traditional Android decompilers (e.g. JADX) build heavy global indexes and can
-consume gigabytes of RAM before returning a single result. ASC treats the
-compiled artifact as a read-only database and extracts code on demand:
+Traditional Android decompilers (e.g. JADX) inflate the whole APK, build heavy
+global indexes and cross-reference tables, and can consume gigabytes of RAM
+before returning a single result. ASC treats the compiled artifact as a
+**read-only database** and extracts code on demand:
 
-- single-class decompilation in milliseconds, with zero disk cache;
-- global cross-DEX reference search in seconds;
-- tens of MB of RAM instead of gigabytes — practical for analyzing many APKs
-  in a row on modest machines.
+- **No preprocessing, no disk cache** — a stateless, zero-overhead engine that
+  queries the compiled artifact directly;
+- **Probes straight into the Deflate bitstream** with dense Huffman lookup
+  tables, extracting core metadata without touching irrelevant data blocks;
+- **Weaponizes R8 compiler behavior** — deterministic constant relocation and
+  instruction deduplication leave highly concentrated physical layouts, which
+  ASC turns into lightning-fast cross-DEX code search;
+- **O(1) instruction locating** maps raw bytecode offsets back to methods
+  without building heavy mapping tables;
+- **Minimal in-memory DEX reconstruction** — only the target class and its
+  dependencies are rebuilt into a small, self-consistent DEX for instant
+  decompilation;
+- **Milliseconds per query, tens of MB of RAM** — practical for agents that
+  analyze dozens or hundreds of APKs in a row on modest machines, where JADX
+  alone needs several GB just to preload.
 
-Upstream benchmark highlights (from the ASC project): 62x–302x faster than
-JADX on global string xref search and 38x–304x faster on single-class
-decompile across 59 MB–352 MB APKs, using 28x–125x less memory.
+> Presented at [Black Hat Europe Arsenal](https://blackhat.com/europe/arsenal/schedule/index.html#droid-asc-r8-compiler-optimization-as-a-decompiler-primitive-54834)
+> as *"Droid ASC: R8 Compiler Optimization as a DeCompiler Primitive"*.
+> The upstream project also ships a 1:1 Rust rewrite,
+> [rust_ASC](https://github.com/MG1937/rust_ASC), which is ~10x faster and
+> decompiles a 383 MB APK in 4 seconds with 16 threads; **this skill wraps the
+> Python `droidasc` CLI**.
+
+### Benchmarks (upstream, 10 threads)
+
+Global string xref search:
+
+| Tool | TelegramX (59 MB) | WhatsApp (130 MB) | Grab (228 MB) | Lark (352 MB) |
+|---|---:|---:|---:|---:|
+| **ASC** | **322 ms** | **418 ms** | **806 ms** | **1.597 s** |
+| JADX | 20 s | 32 s | 2 m 14 s | 8 m 2 s |
+
+ASC is **62x–302x faster** than JADX on global string xref search.
+
+Single-class decompile:
+
+| Tool | TelegramX (59 MB) | WhatsApp (130 MB) | Grab (228 MB) | Lark (352 MB) |
+|---|---:|---:|---:|---:|
+| **ASC** | **157 ms** | **141 ms** | **165 ms** | **303 ms** |
+| JADX | 6 s | 15 s | 37 s | 1 m 32 s |
+
+ASC is **38x–304x faster** than JADX on single-class decompile.
+
+CLI memory usage:
+
+| Tool | TelegramX (59 MB) | WhatsApp (130 MB) | Grab (228 MB) | Lark (352 MB) |
+|---|---:|---:|---:|---:|
+| **ASC** | **36 MB** | **36 MB** | **58 MB** | **141 MB** |
+| JADX | 1,016 MB | 2.1 GB | 7.1 GB | 13.2 GB |
+
+ASC uses **28x–125x less memory** than JADX, with **0 MB disk cache** (JADX
+writes up to 322 MB). JADX runs out of memory on the largest target during the
+global search (~49% searched), while ASC completes every target.
+
+Live demo on a 352 MB commercial APK: global cross-reference search in 1.79 s,
+target-class decompilation in 177 ms, 141 MB RAM.
+
+**What this skill adds on top of upstream:** a dedicated Python virtualenv
+(created once, reused on every call), transparent raw `.dex` input, a `update`
+command for the fast release cadence, and agent-oriented command references and
+analysis recipes.
 
 ## Features
 
@@ -67,7 +121,7 @@ decompile across 59 MB–352 MB APKs, using 28x–125x less memory.
 Paste this to your agent:
 
 > Please install the droidasc skill for me: clone the repository
-> https://github.com/Jayvinz/droidasc-skill and copy the `skills/droidasc/` folder into
+> https://github.com/Jayvinz/ASC-skill and copy the `skills/droidasc/` folder into
 > the directory where this agent loads user-level `SKILL.md`-format skills
 > (create parent directories if missing). When done, confirm that SKILL.md
 > exists at the installed path and report the path back to me.
@@ -75,15 +129,15 @@ Paste this to your agent:
 ### Manual install
 
 ```bash
-git clone https://github.com/Jayvinz/droidasc-skill.git
-cp -r droidasc-skill/skills/droidasc <your-agent-skills-dir>/
+git clone https://github.com/Jayvinz/ASC-skill.git
+cp -r ASC-skill/skills/droidasc <your-agent-skills-dir>/
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/Jayvinz/droidasc-skill.git
-Copy-Item -Recurse droidasc-skill\skills\droidasc <your-agent-skills-dir>\
+git clone https://github.com/Jayvinz/ASC-skill.git
+Copy-Item -Recurse ASC-skill\skills\droidasc <your-agent-skills-dir>\
 ```
 
 `<your-agent-skills-dir>` is the folder your agent scans for `SKILL.md`-format
@@ -255,7 +309,7 @@ WorkBuddy's managed Python environments.
 ## Project structure
 
 ```
-droidasc/
+ASC-skill/
 ├── skills/
 │   └── droidasc/
 │       ├── SKILL.md                  # Agent-facing skill instructions (Chinese)

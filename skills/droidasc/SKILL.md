@@ -5,7 +5,7 @@ display_name_en: Droid ASC APK/DEX Decompiler
 description: "面向 APK/DEX 逆向分析的极速 Android 反编译引擎（ASC / droidasc）：列类、单类反编译为 Java、反汇编 smali、解码 AndroidManifest、跨 DEX 交叉引用搜索（字符串/类型/方法/字段/子类/接口实现）。当用户要分析 APK、分析 DEX、反编译 APK/DEX、反汇编 smali、列出 APK 里的类、查看 AndroidManifest/权限/组件、搜字符串引用、查方法/字段/类交叉引用、找子类或接口实现、做 APK 静态分析、Android 逆向、脱壳后分析 dex、找硬编码密钥/URL/接口、替代 jadx 快速定位代码时使用。支持 .apk / .zip（根目录含 classes*.dex）与裸 .dex，速度快、内存占用低，适合批量分析。"
 description_zh: "ASC（droidasc）Android 反编译命令行封装：支持 APK/ZIP 与裸 DEX 的 listclass、getclass、disassemble、getmanifest、findrefs；无预处理、毫秒级查询、低内存，适合 Agent 做 APK/DEX 逆向与批量静态分析。"
 description_en: "Fast Android decompiler CLI wrapper (ASC / droidasc) for APK and raw DEX analysis: list classes, decompile one class to Java, disassemble smali, decode AndroidManifest, and search cross-references (string/type/method/field/extends/impl)."
-version: 1.0.0
+version: 1.0.1
 author: "Jayvinz"
 license: Apache-2.0
 tags:
@@ -22,7 +22,7 @@ agent_created: true
 
 # Droid ASC — APK / DEX 极速分析与反编译
 
-基于开源项目 [MG1937/ASC](https://github.com/MG1937/ASC)（`droidasc` CLI，Apache-2.0）。它跳过传统反编译器的全量预处理，按需在 Deflate 流与 DEX 字节码中直接查询：单类反编译毫秒级、全局字符串引用搜索秒级、零磁盘缓存、内存占用低，适合 Agent 反复定位与批量分析。
+基于开源项目 [MG1937/ASC](https://github.com/MG1937/ASC)（`droidasc` CLI，Apache-2.0，Black Hat Europe Arsenal 议题）。它跳过传统反编译器的全量预处理，把编译产物当只读数据库按需查询：单类反编译毫秒级、全局字符串引用搜索秒级、零磁盘缓存、内存几十 MB 级；上游基准（59–352 MB APK）比 JADX 快 38x–304x、省 28x–125x 内存，适合 Agent 反复定位与批量分析。
 
 本技能在官方 CLI 之上加了一层薄包装 `scripts/asc.py`：按文件魔数识别输入，**裸 `.dex` 自动打包成临时单条目 ZIP（STORED）再走上游 APK 路径**，因此 APK 与 DEX 共用同一套子命令。
 
@@ -115,4 +115,4 @@ python "$SKILL/scripts/asc.py" <子命令> <输入文件> [选项...]
 
 - `references/commands.md` — 每个子命令的完整语法、匹配语义、输出样例、退出码。
 - `references/workflows.md` — 分析配方：APK 初筛、密钥/URL 搜索、导出组件审计、调用链追踪、只拿到 dex 时、批量多 APK。
-- 项目文档（仓库根目录，不在技能包内）：`README.md`（英文，默认）/ `README.zh-CN.md`（中文），见 <https://github.com/Jayvinz/droidasc-skill>。
+- 项目文档（仓库根目录，不在技能包内）：`README.md`（英文，默认）/ `README.zh-CN.md`（中文），见 <https://github.com/Jayvinz/ASC-skill>。
