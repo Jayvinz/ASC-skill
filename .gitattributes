@@ -11,3 +11,7 @@
 *.json text eol=lf
 *.txt text eol=lf
 LICENSE text eol=lf
+
+# Git metadata files themselves
+.gitattributes text eol=lf
+.gitignore text eol=lf
