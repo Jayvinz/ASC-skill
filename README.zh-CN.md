@@ -125,11 +125,15 @@ SKILL=~/.workbuddy/skills/droidasc   # 换成你的实际安装路径
 python "$SKILL/scripts/asc.py" setup
 ```
 
-### WorkBuddy 图形界面安装（若已上架 SkillHub）
+### WorkBuddy 图形界面安装（推荐，免命令行）
 
-如果该技能已在 SkillHub 上架，在 WorkBuddy 左侧「专家·技能·连接器」的「技能」标签里搜索 `Droid ASC`，点卡片右侧的 **＋** 即可。装完即生效，之后在对话里提出 APK/DEX 分析需求就会自动调用。
+<img src="assets/workbuddy-gui-install.png" alt="WorkBuddy 技能面板：左侧「专家·技能·连接器」，顶部「技能」标签，SkillHub 子标签，搜索 ASC Android 反编译 后点卡片右侧的加号安装">
 
-> 列表数据来自 SkillHub，刚发布的版本可能需要一点时间才显示出来。
+1. 打开 WorkBuddy 左侧「专家·技能·连接器」，切到顶部的「技能」标签。
+2. 点开「SkillHub」子标签，搜索 `ASC Android 反编译`（显示名称，搜 `ASC` 也可以）。
+3. 点技能卡片右侧的 **＋** 即可安装。装完即生效，之后在对话里提出 APK/DEX 分析需求就会自动调用。
+
+> 列表数据来自 SkillHub，刚发布的版本可能需要一点时间才显示出来。若商店里暂时搜不到，可在同一面板点「添加技能 → 上传技能」，把 `skills/droidasc` 文件夹（或 Releases 里的 `droidasc-<version>.zip`）拖进对话框安装；也可以退回到上面的手动安装。
 
 ### 验证安装
 
@@ -267,7 +271,8 @@ ASC-skill/
 │           └── workflows.md          # 分析配方：初筛、密钥搜索、调用链、批量分析
 ├── assets/
 │   ├── droidasc-icon-512.png         # 仓库 / SkillHub 图标（512px RGBA 圆角）
-│   └── droidasc-icon-128.png         # 128px 缩小版
+│   ├── droidasc-icon-128.png         # 128px 缩小版
+│   └── workbuddy-gui-install.png     # WorkBuddy 图形界面安装章节使用的截图
 ├── README.md                         # 项目文档，英文（默认）
 ├── README.zh-CN.md                   # 项目文档，中文
 ├── skills.sh.json                    # skills.sh 分组配置

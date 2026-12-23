@@ -158,14 +158,22 @@ SKILL=~/.workbuddy/skills/droidasc   # replace with your actual install path
 python "$SKILL/scripts/asc.py" setup
 ```
 
-### WorkBuddy GUI install (if listed on SkillHub)
+### WorkBuddy GUI install (recommended, no terminal)
 
-If the skill is published on SkillHub, open the **技能** tab in WorkBuddy's
-left panel, search for `Droid ASC`, and click the **＋** on its card. It is
-active immediately — then just ask for APK/DEX analysis in any conversation.
+<img src="assets/workbuddy-gui-install.png" alt="WorkBuddy skills panel: 专家·技能·连接器 in the left sidebar, the 技能 tab on top, the SkillHub tab, searching for ASC Android 反编译 and clicking the plus on the card">
+
+1. Open **专家·技能·连接器** in WorkBuddy's left sidebar and switch to the
+   **技能** tab.
+2. Open the **SkillHub** tab and search for `ASC Android 反编译` (the display
+   name; `ASC` works too).
+3. Click the **＋** on the skill card. It is active immediately — then just ask
+   for APK/DEX analysis in any conversation.
 
 > Listing data comes from SkillHub, so a freshly published version may take a
-> moment to show up.
+> moment to show up. If the store search does not find it yet, use
+> **添加技能 → 上传技能** in the same panel and drop the `skills/droidasc`
+> folder (or the `droidasc-<version>.zip` release asset) into the dialog, or
+> fall back to the manual install above.
 
 ### Verify the install
 
@@ -321,7 +329,8 @@ ASC-skill/
 │           └── workflows.md          # Analysis recipes: triage, secret hunting, call graphs, batches
 ├── assets/
 │   ├── droidasc-icon-512.png         # Repository / SkillHub icon (512px RGBA, rounded)
-│   └── droidasc-icon-128.png         # 128px downscale
+│   ├── droidasc-icon-128.png         # 128px downscale
+│   └── workbuddy-gui-install.png     # Screenshot for the WorkBuddy GUI install section
 ├── README.md                         # Project documentation, English (default)
 ├── README.zh-CN.md                   # Project documentation, Chinese
 ├── skills.sh.json                    # skills.sh registry grouping
