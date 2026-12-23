@@ -1,0 +1,13 @@
+# Python scripts and shell helpers must keep LF
+*.py text eol=lf
+*.sh text eol=lf
+
+# Workflow files are parsed on Linux runners
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Docs and data
+*.md text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+LICENSE text eol=lf
